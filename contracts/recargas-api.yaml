@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: NovaCel Recargas & CRM API
+  version: 1.0.0
+  description: Contrato compartido entre el Backend de Recargas, el Portal Web de Recargas y el CRM de Atención de NovaCel.
+servers:
+  - url: http://localhost:4100
+paths:
+  /health:
+    get:
+      summary: Verifica disponibilidad del backend
+      responses:
+        "200":
+          description: Servicio operativo
+  /api/lineas:
+    get:
+      summary: Lista las líneas registradas con filtros opcionales
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: estado
+          in: query
+          schema:
+            type: string
+            enum: [activa, suspendida, bloqueada]
+      responses:
+        "200":
+          description: Colección de líneas
+  /api/lineas/{msisdn}:
+    get:
+      summary: Obtiene el perfil 360 de una línea
+      parameters:
+        - name: msisdn
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Detalle de línea, recargas y tickets
+        "404":
+          description: Línea no encontrada
+  /api/paquetes:
+    get:
+      summary: Lista recargas de saldo y paquetes de datos
+      responses:
+        "200":
+          description: Catálogo activo
+  /api/recargas:
+    get:
+      summary: Consulta historial de recargas
+      parameters:
+        - name: msisdn
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Historial de recargas
+    post:
+      summary: Aplica una recarga o paquete a una línea activa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [msisdn]
+              properties:
+                msisdn:
+                  type: string
+                monto:
+                  type: number
+                paqueteId:
+                  type: string
+                canal:
+                  type: string
+                  enum: [portal_web, punto_venta, app_movil, crm]
+                referencia:
+                  type: string
+      responses:
+        "201":
+          description: Recarga aplicada
+        "400":
+          description: Datos inválidos o política incumplida
+        "404":
+          description: Línea o paquete no encontrado
+        "409":
+          description: Línea suspendida/bloqueada o referencia duplicada
+  /api/crm/cortesia:
+    post:
+      summary: Aplica una recarga de cortesía desde el CRM (tope $10)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [msisdn, monto, motivo, agente]
+              properties:
+                msisdn:
+                  type: string
+                monto:
+                  type: number
+                motivo:
+                  type: string
+                agente:
+                  type: string
+      responses:
+        "201":
+          description: Cortesía aplicada
+        "400":
+          description: Excede tope o datos faltantes
+  /api/crm/reactivar:
+    post:
+      summary: Reactiva una línea suspendida por inactividad
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [msisdn, agente]
+              properties:
+                msisdn:
+                  type: string
+                agente:
+                  type: string
+      responses:
+        "200":
+          description: Línea reactivada
+  /api/crm/tickets:
+    get:
+      summary: Lista tickets de soporte de atención a clientes
+      responses:
+        "200":
+          description: Tickets registrados
+  /api/crm/tickets/{id}:
+    patch:
+      summary: Actualiza el estado de un ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ticket actualizado

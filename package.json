@@ -1,0 +1,15 @@
+{
+  "name": "novacel-recargas-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend de recargas prepago, paquetes de datos y operaciones CRM para NovaCel.",
+  "scripts": {
+    "start": "node src/main.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check src/main.mjs src/server.mjs src/services/recargas.mjs src/data/seed.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
